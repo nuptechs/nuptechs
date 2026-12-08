@@ -187,39 +187,39 @@ export const products: Product[] = [
     name: "NuP-Gateway",
     category: "platform",
     status: "live",
-    tech: ["Express.js", "TypeScript", "LiteLLM", "Langfuse", "BAML"],
+    tech: ["Express.js", "TypeScript", "OpenTelemetry", "PostgreSQL", "BAML"],
     text: {
       pt: {
         tagline: "AI Gateway agnóstico de provider",
         description:
-          "Camada HTTP unificada na frente de LiteLLM, vetores, guardrails e observability. Negocia com LLMs em vocabulário de domínio — não em shape de provider. Recipes versionadas, MCP server inbound e SDK tipado em uma única foundation.",
+          "Camada HTTP unificada na frente dos provedores de LLM (Anthropic, OpenAI, Google), vetores, guardrails e observability. Negocia com LLMs em vocabulário de domínio — não em shape de provider. Recipes versionadas, MCP server inbound e SDK tipado em uma única foundation.",
         stats: [
           { label: "Ports hexagonais", value: "14" },
           { label: "Provedores LLM", value: "Plug-in" },
           { label: "Recipes versionadas", value: "6+" },
-          { label: "Observability", value: "Langfuse" },
+          { label: "Observability", value: "OpenTelemetry" },
         ],
       },
       en: {
         tagline: "Provider-Agnostic AI Gateway",
         description:
-          "Unified HTTP layer in front of LiteLLM, vector stores, guardrails, and observability. Talks to LLMs in domain vocabulary — not provider shapes. Versioned recipes, inbound MCP server, and a typed SDK on a single foundation.",
+          "Unified HTTP layer in front of LLM providers (Anthropic, OpenAI, Google), vector stores, guardrails, and observability. Talks to LLMs in domain vocabulary — not provider shapes. Versioned recipes, inbound MCP server, and a typed SDK on a single foundation.",
         stats: [
           { label: "Hexagonal ports", value: "14" },
           { label: "LLM providers", value: "Plug-in" },
           { label: "Versioned recipes", value: "6+" },
-          { label: "Observability", value: "Langfuse" },
+          { label: "Observability", value: "OpenTelemetry" },
         ],
       },
       es: {
         tagline: "AI Gateway Agnóstico de Proveedor",
         description:
-          "Capa HTTP unificada delante de LiteLLM, vectores, guardrails y observability. Habla con LLMs en vocabulario de dominio — no en shape de provider. Recipes versionadas, MCP server inbound y SDK tipado en una sola foundation.",
+          "Capa HTTP unificada delante de los proveedores de LLM (Anthropic, OpenAI, Google), vectores, guardrails y observability. Habla con LLMs en vocabulario de dominio — no en shape de provider. Recipes versionadas, MCP server inbound y SDK tipado en una sola foundation.",
         stats: [
           { label: "Ports hexagonales", value: "14" },
           { label: "Proveedores LLM", value: "Plug-in" },
           { label: "Recipes versionadas", value: "6+" },
-          { label: "Observability", value: "Langfuse" },
+          { label: "Observability", value: "OpenTelemetry" },
         ],
       },
     },
@@ -227,9 +227,9 @@ export const products: Product[] = [
       headline: "Pare de acoplar suas aplicações ao shape de cada LLM. Fale em domínio.",
       features: [
         { iconId: "network", title: "14 ports hexagonais", desc: "Chat, embeddings, recipes, memory, guardrails, audit, billing — cada capacidade é uma porta em vocabulário de domínio. Provider plugável sem refactor." },
-        { iconId: "robot", title: "Multi-provider sem lock-in", desc: "Anthropic, OpenAI, Google, Ollama local, Bedrock, LiteLLM — fallback automático, A/B testing por recipe, custo por chamada rastreado." },
+        { iconId: "robot", title: "Multi-provider sem lock-in", desc: "Anthropic, OpenAI e Google — fallback automático com modelo de reserva e custo por chamada rastreado. Provider plugável sem refactor." },
         { iconId: "bolt", title: "MCP server inbound", desc: "Recipes expostas como ferramentas MCP — qualquer agente compatível (Claude Code, Cursor, etc.) consome diretamente." },
-        { iconId: "scan", title: "Observability nativa", desc: "Traces Langfuse por chamada, prompt diff por versão de recipe, latência p95, custo por tenant e por feature flag." },
+        { iconId: "scan", title: "Observability nativa", desc: "Traces OpenTelemetry (OTLP) por chamada, latência, custo por tenant e por feature — exportados para o coletor da plataforma." },
         { iconId: "lock", title: "Guardrails + audit chain", desc: "Aprovação de mensagens sensíveis, redação de PII, cadeia HMAC compatível com o resto dos produtos NuPtechs." },
       ],
       useCases: [
@@ -244,7 +244,7 @@ export const products: Product[] = [
         "MCP server",
         "NuP-Gateway NuPtechs",
         "LLM provider agnostic",
-        "Langfuse observability",
+        "OpenTelemetry observability",
       ],
     },
   },
