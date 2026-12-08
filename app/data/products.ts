@@ -227,7 +227,7 @@ export const products: Product[] = [
       headline: "Pare de acoplar suas aplicações ao shape de cada LLM. Fale em domínio.",
       features: [
         { iconId: "network", title: "14 ports hexagonais", desc: "Chat, embeddings, recipes, memory, guardrails, audit, billing — cada capacidade é uma porta em vocabulário de domínio. Provider plugável sem refactor." },
-        { iconId: "robot", title: "Multi-provider sem lock-in", desc: "Anthropic, OpenAI, Google, Ollama local, Bedrock, LiteLLM — fallback automático, A/B testing por recipe, custo por chamada rastreado." },
+        { iconId: "robot", title: "Multi-provider sem lock-in", desc: "Anthropic, OpenAI, Google, Ollama local, LiteLLM — fallback automático, custo por chamada rastreado. Provider plugável sem refactor." },
         { iconId: "bolt", title: "MCP server inbound", desc: "Recipes expostas como ferramentas MCP — qualquer agente compatível (Claude Code, Cursor, etc.) consome diretamente." },
         { iconId: "scan", title: "Observability nativa", desc: "Traces Langfuse por chamada, prompt diff por versão de recipe, latência p95, custo por tenant e por feature flag." },
         { iconId: "lock", title: "Guardrails + audit chain", desc: "Aprovação de mensagens sensíveis, redação de PII, cadeia HMAC compatível com o resto dos produtos NuPtechs." },
