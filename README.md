@@ -29,14 +29,16 @@ O formulário tenta sugerir Google ou Microsoft com base no domínio do e-mail (
 
 Defina `NEXT_PUBLIC_SITE_URL` no ambiente para refletir o domínio oficial (usado em metadados e Schema).
 
-## Variáveis do painel
+## Variáveis do painel e do proxy do nup-energy
 
 | Variável | Quando é lida | Se faltar |
 |---|---|---|
 | `SESSION_SECRET` | execução | usa `NUPIDENTITY_CLIENT_SECRET` no lugar |
 | `NUPIDENTITY_CLIENT_SECRET` | execução | sem as duas, o painel responde 503 |
+| `ENERGY_APP_ORIGIN` | build | usa o endereço padrão do nup-energy |
 
 - **Sessão do painel.** O cookie `nuptechs_session` é assinado com `SESSION_SECRET` (preferida) ou, na falta dela, com `NUPIDENTITY_CLIENT_SECRET`. Não existe mais segredo fixo de reserva: em produção, sem nenhuma das duas, `/admin`, `/admin-assets`, `/docs`, `/downloads`, `/arquitetura` e o login (`/api/auth/login`, `/api/auth/callback`) respondem **503**, as APIs do painel negam a sessão (401) e o site público continua no ar. O log nomeia as variáveis faltantes. Em `next dev` (`NODE_ENV=development`) vale um segredo só de desenvolvimento, com aviso no console.
+- **Origem do nup-energy.** `/energiasolar` e `/energy-assets` são repassados para `ENERGY_APP_ORIGIN` (ex.: `https://energy.exemplo.com`, sem barra final). Os rewrites são gravados no `next build`, então a variável precisa existir **no build**: no Docker, `--build-arg ENERGY_APP_ORIGIN=...` (o `Dockerfile` declara o `ARG` no estágio de build); mudar só a variável de execução não tem efeito.
 
 ## Testes
 

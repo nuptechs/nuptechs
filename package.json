@@ -14,7 +14,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "smoke:cards": "node --test tests/smoke-card-templates.mjs",
-    "test": "node --test tests/session-secret.test.mjs",
+    "test": "node --test tests/session-secret.test.mjs tests/next-config-energy.test.mjs",
     "test:e2e": "node --test tests/panel-session.e2e.test.mjs"
   },
   "dependencies": {
