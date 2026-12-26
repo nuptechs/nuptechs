@@ -9,6 +9,10 @@ import {
   SESSION_COOKIE_MAX_AGE,
   getCookieDomain,
 } from "../../../../lib/auth";
+import { currentSessionSecret, reportMissingSessionSecret } from "../../../../lib/session-secret";
+
+// A resposta depende de variável lida em tempo de execução: nunca pré-renderizar.
+export const dynamic = "force-dynamic";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
@@ -19,6 +23,16 @@ export async function GET(request: NextRequest) {
   const error = searchParams.get("error");
 
   console.error(`[CALLBACK] HIT — code=${!!code} state=${!!state} error=${error || 'none'} url=${request.url.substring(0, 120)}`);
+
+  // Sem segredo de sessão não há como emitir a sessão: 503 antes de gastar o
+  // código de autorização (e sem redirecionar para /admin, que também é 503).
+  if (!currentSessionSecret()) {
+    reportMissingSessionSecret("callback");
+    return new NextResponse("Login indisponível: configuração de sessão ausente.", {
+      status: 503,
+      headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+    });
+  }
 
   if (error) {
     const desc = searchParams.get("error_description") || error;

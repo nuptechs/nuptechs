@@ -1,3 +1,12 @@
+// Origem do nup-energy (proxy de /energiasolar e /energy-assets).
+// Configurável por ENERGY_APP_ORIGIN; ausente ou vazia = endereço atual.
+// ATENÇÃO: os rewrites são resolvidos no `next build` (output standalone grava
+// o destino em .next/routes-manifest.json), então a variável precisa existir
+// no BUILD — ver ARG/ENV no estágio builder do Dockerfile.
+const ENERGY_ORIGIN = (
+  process.env.ENERGY_APP_ORIGIN || "https://nup-energy-production.up.railway.app"
+).replace(/\/+$/, "");
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -158,12 +167,12 @@ const nextConfig = {
       { source: "/easynup2/pilares/:slug/", destination: "/easynup2/pilares/:slug.html" },
       { source: "/easynup2/docs/:slug", destination: "/easynup2/docs/:slug.html" },
       { source: "/easynup2/docs/:slug/", destination: "/easynup2/docs/:slug.html" },
-      // Sistema solar — nup-energy hospedado no Railway próprio.
+      // Sistema solar — nup-energy hospedado à parte (origem em ENERGY_ORIGIN, no topo).
       // Vitrine atua como proxy externo (URL pública mantida).
       // assets do Vite ficam sob /energy-assets/ pra não colidir com /assets/ da Marketing.
-      { source: "/energiasolar", destination: "https://nup-energy-production.up.railway.app" },
-      { source: "/energiasolar/:path*", destination: "https://nup-energy-production.up.railway.app/:path*" },
-      { source: "/energy-assets/:path*", destination: "https://nup-energy-production.up.railway.app/energy-assets/:path*" },
+      { source: "/energiasolar", destination: ENERGY_ORIGIN },
+      { source: "/energiasolar/:path*", destination: `${ENERGY_ORIGIN}/:path*` },
+      { source: "/energy-assets/:path*", destination: `${ENERGY_ORIGIN}/energy-assets/:path*` },
     ];
   },
 };

@@ -126,10 +126,15 @@ export function buildLogoutUrl(idToken?: string): string {
   return `${LOGOUT_URL}?${params}`;
 }
 
-// Session management via encrypted cookie
-const SECRET = new TextEncoder().encode(
-  process.env.SESSION_SECRET || process.env.NUPIDENTITY_CLIENT_SECRET || "nuptechs-fallback-secret-change-me"
-);
+// Session management via signed cookie (HS256).
+// O segredo vem de lib/session-secret.ts, resolvido a cada uso (nunca no
+// carregamento do módulo) e SEM texto fixo de reserva: quando falta, não há
+// sessão — getSession devolve null e createSessionToken lança.
+import {
+  currentSessionSecret,
+  reportMissingSessionSecret,
+  SessionSecretMissingError,
+} from "./session-secret";
 
 export async function fetchUserPermissions(accessToken: string): Promise<string[]> {
   try {
@@ -154,6 +159,8 @@ export async function createSessionToken(data: {
   // Only store essential user data + permissions in the cookie JWT.
   // Full OIDC tokens (accessToken, idToken, refreshToken) are intentionally
   // excluded to keep the cookie under the browser's ~4096 byte limit.
+  const secret = currentSessionSecret();
+  if (!secret) throw new SessionSecretMissingError();
   return await new jose.SignJWT({
     user: data.user,
     permissions: data.permissions || [],
@@ -161,7 +168,7 @@ export async function createSessionToken(data: {
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(SECRET);
+    .sign(secret);
 }
 
 export { COOKIE_NAME as SESSION_COOKIE_NAME, COOKIE_MAX_AGE as SESSION_COOKIE_MAX_AGE };
@@ -181,8 +188,16 @@ export async function getSession() {
   const token = cookieStore.get(COOKIE_NAME)?.value;
   if (!token) return null;
 
+  // Resolvido DEPOIS de cookies(): a leitura do cookie é o que mantém dinâmicas
+  // as rotas que chamam getSession. Sem segredo, nenhuma sessão é válida.
+  const secret = currentSessionSecret();
+  if (!secret) {
+    reportMissingSessionSecret("getSession");
+    return null;
+  }
+
   try {
-    const { payload } = await jose.jwtVerify(token, SECRET);
+    const { payload } = await jose.jwtVerify(token, secret, { algorithms: ["HS256"] });
     return payload as unknown as {
       user: { sub: string; name?: string; email?: string; picture?: string };
       permissions: string[];

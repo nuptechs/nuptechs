@@ -9,6 +9,11 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# Origem do nup-energy usada nos rewrites de /energiasolar e /energy-assets.
+# Os rewrites são gravados no build, então a variável entra aqui (build-arg).
+# Não informada = vazia = next.config.js usa o endereço padrão.
+ARG ENERGY_APP_ORIGIN
+ENV ENERGY_APP_ORIGIN=${ENERGY_APP_ORIGIN}
 RUN npm run build
 
 # ── Stage 3: Production ─────────────────────────────────
