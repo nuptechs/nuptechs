@@ -1,12 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as jose from "jose";
+import { currentSessionSecret, reportMissingSessionSecret } from "./lib/session-secret";
 
 const COOKIE_NAME = "nuptechs_session";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-
-const SECRET = new TextEncoder().encode(
-  process.env.SESSION_SECRET || process.env.NUPIDENTITY_CLIENT_SECRET || "nuptechs-fallback-secret-change-me"
-);
 
 export async function middleware(request: NextRequest) {
   const host = request.headers.get("host") || "";
@@ -28,6 +25,18 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Sem segredo de sessão não há como validar nenhuma sessão: nega com 503.
+  // Não redireciona para o login (ele também responde 503 — seria um laço) e
+  // não derruba o processo: o site público continua no ar.
+  const secret = currentSessionSecret();
+  if (!secret) {
+    reportMissingSessionSecret("middleware");
+    return new NextResponse("Painel indisponível: configuração de sessão ausente.", {
+      status: 503,
+      headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+    });
+  }
+
   // Volta para a página originalmente pedida após o login.
   const loginUrl = (): URL => {
     const u = new URL("/api/auth/login", SITE_URL);
@@ -42,7 +51,7 @@ export async function middleware(request: NextRequest) {
   }
 
   try {
-    await jose.jwtVerify(token, SECRET);
+    await jose.jwtVerify(token, secret, { algorithms: ["HS256"] });
     return NextResponse.next();
   } catch {
     // Invalid or expired session — redirect to login (preservando returnTo)

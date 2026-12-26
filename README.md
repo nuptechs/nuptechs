@@ -29,6 +29,23 @@ O formulário tenta sugerir Google ou Microsoft com base no domínio do e-mail (
 
 Defina `NEXT_PUBLIC_SITE_URL` no ambiente para refletir o domínio oficial (usado em metadados e Schema).
 
+## Variáveis do painel
+
+| Variável | Quando é lida | Se faltar |
+|---|---|---|
+| `SESSION_SECRET` | execução | usa `NUPIDENTITY_CLIENT_SECRET` no lugar |
+| `NUPIDENTITY_CLIENT_SECRET` | execução | sem as duas, o painel responde 503 |
+
+- **Sessão do painel.** O cookie `nuptechs_session` é assinado com `SESSION_SECRET` (preferida) ou, na falta dela, com `NUPIDENTITY_CLIENT_SECRET`. Não existe mais segredo fixo de reserva: em produção, sem nenhuma das duas, `/admin`, `/admin-assets`, `/docs`, `/downloads`, `/arquitetura` e o login (`/api/auth/login`, `/api/auth/callback`) respondem **503**, as APIs do painel negam a sessão (401) e o site público continua no ar. O log nomeia as variáveis faltantes. Em `next dev` (`NODE_ENV=development`) vale um segredo só de desenvolvimento, com aviso no console.
+
+## Testes
+
+```zsh
+npm test             # unitários (node:test, sem dependência extra; Node >= 22.18)
+npm run build        # sem SESSION_SECRET / NUPIDENTITY_CLIENT_SECRET, como o Dockerfile
+npm run test:e2e     # sobe .next/standalone/server.js em 127.0.0.1 e exercita o gate do painel
+```
+
 ## Rodar localmente
 Instale dependências e execute o servidor de desenvolvimento.
 
