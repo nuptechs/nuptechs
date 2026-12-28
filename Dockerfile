@@ -1,7 +1,11 @@
 # ── Stage 1: Dependencies ────────────────────────────────
 FROM node:20-alpine AS deps
 WORKDIR /app
-COPY package.json package-lock.json ./
+# @nuptechs/nupidentity-sdk vive no GitHub Packages (ver .npmrc). O token de
+# leitura entra só neste estágio de build; a imagem final (runner) não o herda.
+ARG NPM_TOKEN
+ENV NPM_TOKEN=${NPM_TOKEN}
+COPY package.json package-lock.json .npmrc ./
 RUN npm ci
 
 # ── Stage 2: Build ───────────────────────────────────────

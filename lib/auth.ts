@@ -1,11 +1,11 @@
 import { cookies } from "next/headers";
 import * as jose from "jose";
+import { NuPIdentityClient } from "@nuptechs/nupidentity-sdk/core";
 
 const ISSUER_URL = process.env.NUPIDENTITY_ISSUER_URL || "https://identify.nuptechs.com";
 const CLIENT_ID = process.env.NUPIDENTITY_CLIENT_ID || "nuptechs_admin_6Y9B9prfVis";
 const CLIENT_SECRET = process.env.NUPIDENTITY_CLIENT_SECRET!;
 
-const JWKS_URI = `${ISSUER_URL}/api/oidc/jwks`;
 const AUTHORIZE_URL = `${ISSUER_URL}/api/oidc/authorize`;
 const TOKEN_URL = `${ISSUER_URL}/api/oidc/token`;
 const USERINFO_URL = `${ISSUER_URL}/api/oidc/userinfo`;
@@ -14,13 +14,23 @@ const LOGOUT_URL = `${ISSUER_URL}/api/oidc/logout`;
 const COOKIE_NAME = "nuptechs_session";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
-let jwks: ReturnType<typeof jose.createRemoteJWKSet> | null = null;
+// Verificação do token do Identify pela superfície VERIFY-ONLY do SDK oficial
+// (`@nuptechs/nupidentity-sdk/core`): sem framework, grafo fechado em node:crypto.
+// Antes: `jose.jwtVerify` cru com JWKS remoto, SEM allowlist de algoritmos. O core
+// do SDK fixa `SUPPORTED_SIGNING_ALGS = ["RS256","ES256"]` (o alg é casado ao tipo
+// da chave do JWKS), exige `typ: at+jwt` (recusa ID token como access token) e
+// `aud` incluindo o `clientId` (self-audience) — mesma semântica iss/aud de antes,
+// com o endurecimento de alg/typ. NÃO adotamos o gate deny-by-default (`./next`):
+// o site já tem gate próprio por sessão (middleware + getSession, HS256 intactos).
+let identityClient: NuPIdentityClient | null = null;
 
-function getJWKS() {
-  if (!jwks) {
-    jwks = jose.createRemoteJWKSet(new URL(JWKS_URI));
+function getIdentityClient(): NuPIdentityClient {
+  if (!identityClient) {
+    // Verify-only: issuer + clientId bastam (sem clientSecret). O client resolve
+    // discovery + JWKS do Identify e cacheia internamente.
+    identityClient = new NuPIdentityClient({ issuer: ISSUER_URL, clientId: CLIENT_ID });
   }
-  return jwks;
+  return identityClient;
 }
 
 // PKCE helpers
@@ -97,17 +107,23 @@ export async function exchangeCode(code: string, codeVerifier: string) {
 
 export async function validateToken(token: string) {
   try {
-    const { payload } = await jose.jwtVerify(token, getJWKS(), {
-      issuer: ISSUER_URL,
-      audience: CLIENT_ID,
-    });
-    return payload as jose.JWTPayload & {
+    // Access token do Identify (`at+jwt`). verifyToken valida assinatura
+    // (RS256/ES256 conforme a chave do JWKS), iss, aud (= clientId) e exp.
+    const payload = await getIdentityClient().verifyToken(token);
+    return payload as typeof payload & {
       sub: string;
       name?: string;
       email?: string;
       picture?: string;
     };
-  } catch {
+  } catch (err) {
+    // Verificação local falhou (assinatura/typ/aud/exp inválidos, JWKS
+    // indisponível ou issuer mal configurado). Loga só a mensagem (NUNCA o
+    // token) para HML distinguir "SDK verificou" de "caiu no fallback userinfo".
+    console.error(
+      "[validateToken] SDK verify failed, falling back to userinfo:",
+      err instanceof Error ? err.message : String(err),
+    );
     // Fallback to userinfo endpoint
     const res = await fetch(USERINFO_URL, {
       headers: { Authorization: `Bearer ${token}` },
